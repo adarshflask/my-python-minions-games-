@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python Minions Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e9d6a6; --paper2:#d9bf86; --ink:#3a2814; --ink2:#6b4e2e; --blood:#7d2b1f;
+  --brass:#b98a2c; --yellow:#e2b93b; --leaf:#4d6b2f; --shadow:rgba(40,22,6,.55);
+  --bg1:#b08d57; --bg2:#4a331a;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --paper:#d8c08c; --paper2:#c4a86f; --bg1:#7a5d33; --bg2:#22160a; }
+}
+:root[data-theme="dark"]{ --paper:#d8c08c; --paper2:#c4a86f; --bg1:#7a5d33; --bg2:#22160a; }
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"IM Fell English",Georgia,"Times New Roman",serif; color:var(--ink);
+  background:radial-gradient(ellipse at 50% 30%,var(--bg1),var(--bg2) 85%) fixed;
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:18px; overflow-x:hidden;
+}
+body::after{ /* old film grain + vignette */
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:50;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(20,10,0,.55));
+  mix-blend-mode:multiply;
+}
+.stage{perspective:1400px; width:100%; max-width:560px}
+.page{
+  display:none; transform-origin:left center; transform-style:preserve-3d;
+  background:
+   radial-gradient(circle at 20% 15%,rgba(255,255,255,.28),transparent 40%),
+   radial-gradient(circle at 85% 90%,rgba(90,50,10,.28),transparent 45%),
+   linear-gradient(135deg,var(--paper),var(--paper2));
+  border:3px double var(--ink2); border-radius:6px; padding:26px 24px 28px;
+  box-shadow:0 2px 0 #f6e8c2 inset,0 30px 50px -10px var(--shadow),0 8px 0 -2px #a98a52,0 14px 0 -4px #7d6335;
+}
+.page.show{display:block}
+.page.enter{animation:flipIn .7s cubic-bezier(.2,.8,.2,1) both}
+.page.leave{display:block;animation:flipOut .5s ease-in both}
+@keyframes flipIn{from{transform:rotateY(-80deg) translateX(-10%);opacity:0}to{transform:none;opacity:1}}
+@keyframes flipOut{to{transform:rotateY(80deg) translateX(10%);opacity:0}}
+h1,h2{font-family:"Special Elite","Courier New",monospace;font-weight:400;text-align:center;margin:0}
+h1{font-size:clamp(26px,7vw,36px);color:var(--ink);text-shadow:1px 1px 0 #f6e8c2,3px 3px 0 rgba(90,50,10,.35),5px 5px 6px var(--shadow);letter-spacing:.5px}
+.sub{text-align:center;color:var(--ink2);font-style:italic;margin:6px 0 18px}
+.rule{display:flex;gap:14px;align-items:flex-start;margin:0 0 14px;transform-style:preserve-3d;transition:transform .25s}
+.rule:hover{transform:translateZ(18px) translateX(4px)}
+.num{
+  flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  font-family:"Special Elite",monospace;font-size:22px;color:#fff3cf;
+  background:radial-gradient(circle at 35% 30%,#e8c25a,var(--brass) 55%,#6d4e12);
+  box-shadow:0 5px 0 #5a3f0e,0 9px 12px var(--shadow),inset 0 -3px 5px rgba(0,0,0,.3);
+  text-shadow:0 2px 2px rgba(0,0,0,.5)
+}
+.rule p{margin:0;font-size:18px;line-height:1.4;padding-top:6px}
+.rule b{color:var(--blood);font-weight:700}
+.mono,.count,.li{font-family:"Special Elite","Courier New",monospace}
+.mono{color:var(--blood);font-size:1.05em}
+.btn{
+  display:block;margin:20px auto 0;font-family:"Special Elite",monospace;font-size:20px;color:#fff3cf;cursor:pointer;
+  background:linear-gradient(#c24a37,var(--blood));border:2px solid #3f130c;border-radius:10px;padding:10px 42px;
+  box-shadow:0 7px 0 #3f130c,0 14px 18px var(--shadow);transition:transform .12s,box-shadow .12s;
+  text-shadow:0 2px 0 rgba(0,0,0,.4)
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 0 #3f130c,0 18px 20px var(--shadow)}
+.btn:active{transform:translateY(6px);box-shadow:0 1px 0 #3f130c,0 4px 6px var(--shadow)}
+.btn.alt{background:linear-gradient(#7d9a52,var(--leaf));border-color:#26361a;box-shadow:0 7px 0 #26361a,0 14px 18px var(--shadow)}
+.btn.alt:active{box-shadow:0 1px 0 #26361a,0 4px 6px var(--shadow)}
+.btn.small{display:inline-block;margin:0;font-size:17px;padding:8px 18px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 6px;perspective:600px}
+.tile{
+  width:clamp(32px,9vw,46px);height:clamp(40px,11vw,56px);display:grid;place-items:center;
+  font-family:"Special Elite",monospace;font-size:clamp(20px,6vw,28px);border-radius:6px;color:var(--ink);
+  background:linear-gradient(#f5e6bd,#d8bd83);border:2px solid var(--ink2);
+  box-shadow:0 5px 0 #8a6b36,0 9px 10px var(--shadow);transform:rotateX(18deg);animation:drop .6s both
+}
+.tile.v{background:linear-gradient(#f4d466,var(--yellow));color:var(--blood)}
+@keyframes drop{from{transform:translateY(-40px) rotateX(80deg);opacity:0}to{transform:rotateX(18deg);opacity:1}}
+.hint{text-align:center;font-size:15px;color:var(--ink2);margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:stretch}
+input{
+  flex:1;min-width:0;font-family:"Special Elite",monospace;font-size:20px;text-transform:uppercase;color:var(--ink);
+  background:#f3e4b9;border:2px solid var(--ink2);border-radius:8px;padding:10px 12px;
+  box-shadow:inset 0 3px 6px rgba(60,35,8,.35)
+}
+.msg{min-height:22px;text-align:center;color:var(--blood);font-size:16px;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;max-height:170px;overflow-y:auto;padding:4px}
+.chip{
+  font-family:"Special Elite",monospace;background:#f3e4b9;border:2px solid var(--ink2);border-radius:20px;
+  padding:3px 6px 3px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 3px 0 #8a6b36;animation:drop .35s both
+}
+.chip button{border:0;background:var(--blood);color:#fff3cf;border-radius:50%;width:22px;height:22px;cursor:pointer;line-height:1;font-size:14px}
+.count{text-align:center;font-size:15px;color:var(--ink2);margin:0}
+.big{
+  font-family:"Special Elite",monospace;font-size:clamp(72px,24vw,120px);text-align:center;line-height:1;margin:8px 0 0;color:var(--blood);
+  text-shadow:1px 1px 0 #f6e8c2,3px 3px 0 #a98a52,6px 6px 0 #7d6335,10px 12px 14px var(--shadow);animation:pop .9s cubic-bezier(.2,1.6,.4,1) both
+}
+@keyframes pop{from{transform:scale(.2) rotateX(70deg);opacity:0}to{transform:none;opacity:1}}
+.list{margin:14px 0 0;border-top:2px dashed var(--ink2)}
+.li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--ink2);font-size:17px}
+.li span:first-child{font-family:"Special Elite",monospace;overflow-wrap:anywhere}
+.li .ok{color:var(--leaf)} .li .no{color:var(--blood)}
+.word{font-family:"Special Elite",monospace;text-align:center;font-size:15px;color:var(--ink2);margin:0}
+.page.splash{background:none;border:0;box-shadow:none;text-align:center;padding:10px}
+.page.splash h1{color:#f6e8c2;text-shadow:2px 2px 0 #3a2814,4px 5px 10px #000}
+.page.splash .sub{color:#e9d6a6}
+.icon{
+  width:clamp(150px,44vw,210px);aspect-ratio:1;display:block;margin:0 auto 26px;padding:0;border:0;background:none;cursor:pointer;
+  filter:drop-shadow(0 22px 18px rgba(0,0,0,.6));transform-style:preserve-3d;animation:spin 5s ease-in-out infinite
+}
+@keyframes spin{0%,100%{transform:rotateY(-22deg) rotateX(8deg)}50%{transform:rotateY(22deg) rotateX(-4deg) translateY(-8px)}}
+.icon.go{animation:launch .55s ease-in both}
+@keyframes launch{to{transform:rotateY(360deg) scale(1.6);opacity:0}}
+.mute{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:60;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:20px;
+  background:linear-gradient(#e8c25a,var(--brass));border:2px solid #3f2b08;box-shadow:0 4px 0 #5a3f0e,0 8px 10px var(--shadow)}
+.mute:active{transform:translateY(3px);box-shadow:0 1px 0 #5a3f0e}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="mute" id="mute" aria-label="Sound on" title="Sound on/off">🔊</button>
+<div class="stage" id="stage">
+
+<section class="page splash show enter" id="splash">
+  <button class="icon" id="icon" aria-label="Open Python Minions Games">
+    <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
+      <defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4d466"/><stop offset="1" stop-color="#b98a2c"/></linearGradient></defs>
+      <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#ig)" stroke="#3a2814" stroke-width="4"/>
+      <rect x="34" y="18" width="52" height="84" rx="26" fill="#e2b93b" stroke="#3a2814" stroke-width="3"/>
+      <path d="M34 70 h52 v14 a26 18 0 0 1 -52 0z" fill="#3b5a8a" stroke="#3a2814" stroke-width="3"/>
+      <rect x="32" y="38" width="56" height="9" fill="#3a2814"/>
+      <circle cx="60" cy="43" r="15" fill="#d8d8d8" stroke="#3a2814" stroke-width="4"/>
+      <circle cx="60" cy="43" r="7" fill="#3a2814"/><circle cx="62" cy="41" r="2.2" fill="#fff"/>
+      <path d="M48 62 q12 10 24 0" fill="none" stroke="#3a2814" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="92" cy="92" r="15" fill="#3b5a8a" stroke="#3a2814" stroke-width="3"/>
+      <text x="92" y="98" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#f6e8c2">Py</text>
+    </svg>
+  </button>
+  <h1>Python Minions Games</h1>
+  <p class="sub" style="margin-top:14px">Tap the icon to start</p>
+</section>
+
+<section class="page" id="rules" data-tilt>
+  <h1>Python Minions Games</h1>
+  <p class="sub">Rules of the game</p>
+  <div class="rule"><div class="num">1</div><p>You will be given a random <b>string</b> (a word).</p></div>
+  <div class="rule"><div class="num">2</div><p>Make <b>sub-strings</b> from that string. A sub-string can be of <span class="mono">1</span> character or many more.</p></div>
+  <div class="rule"><div class="num">3</div><p>Take care: every sub-string must <b>start with a vowel</b> (A, E, I, O, U).</p></div>
+  <div class="rule"><div class="num">4</div><p>You score as many points as the number of <b>times the sub-string occurs</b> in the string.</p></div>
+  <div class="rule"><div class="num">5</div><p>If a sub-string does not start with a vowel, you get <b>no score</b> for it.</p></div>
+  <div class="rule"><div class="num">6</div><p>At the end, you get your <b>total score</b>.</p></div>
+  <button class="btn" id="ok">OK</button>
+</section>
+
+<section class="page" id="game">
+  <h2>Your word</h2>
+  <div class="tiles" id="tiles" aria-label="Random word"></div>
+  <p class="hint">Vowels are golden. Type a sub-string and press Add.</p>
+  <div class="row">
+    <input id="inp" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. AN" aria-label="Sub-string">
+    <button class="btn small alt" id="add">Add</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="chips" id="chips"></div>
+  <p class="count" id="cnt">0 of 100 sub-strings added</p>
+  <button class="btn" id="done">Done</button>
+</section>
+
+<section class="page" id="score">
+  <h2>Final score</h2>
+  <p class="word" id="sw"></p>
+  <div class="big" id="total">0</div>
+  <p class="sub" id="verdict"></p>
+  <div class="list" id="list"></div>
+  <button class="btn alt" id="again">Play again</button>
+</section>
+
+</div>
+<script>
+(function(){
+  var WORDS=["BANANA","APPLE","MECHANICS","GOODDAY","HAPPINESS","PROGRAMMING"];
+  var VOWELS="AEIOU", MAX=100;
+  var word="", subs=[];
+  var $=function(id){return document.getElementById(id)};
+  var current=$("splash"), busy=false;
+
+  // Sound effects (Web Audio, no files needed)
+  var AC=null, muted=false;
+  function beep(f,d,t,v,delay){
+    if(muted) return;
+    try{
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+      var o=AC.createOscillator(), g=AC.createGain(), s=AC.currentTime+(delay||0);
+      o.type=t||"square"; o.frequency.setValueAtTime(f,s);
+      g.gain.setValueAtTime(v||.07,s); g.gain.exponentialRampToValueAtTime(.001,s+d);
+      o.connect(g); g.connect(AC.destination); o.start(s); o.stop(s+d);
+    }catch(e){}
+  }
+  var sfx={
+    click:function(){beep(520,.09)},
+    flip:function(){beep(240,.18,"triangle",.09);beep(180,.2,"triangle",.07,.08)},
+    add:function(){beep(660,.08);beep(880,.1,"square",.07,.08)},
+    win:function(){[523,659,784,1047].forEach(function(f,i){beep(f,.22,"triangle",.09,i*.12)})}
+  };
+  $("mute").onclick=function(){
+    muted=!muted; this.textContent=muted?"\ud83d\udd07":"\ud83d\udd0a";
+    this.setAttribute("aria-label",muted?"Sound off":"Sound on");
+  };
+
+  function go(id){
+    if(busy) return; busy=true; sfx.flip();
+    var next=$(id), prev=current;
+    prev.classList.remove("enter"); prev.classList.add("leave");
+    setTimeout(function(){
+      prev.classList.remove("leave","show");
+      next.classList.add("show","enter"); current=next; busy=false;
+      if(id==="game") $("inp").focus({preventScroll:true});
+    },480);
+  }
+
+  function newRound(){
+    word=WORDS[Math.floor(Math.random()*WORDS.length)];
+    subs=[]; $("inp").value=""; $("msg").textContent="";
+    var t=$("tiles"); t.innerHTML="";
+    word.split("").forEach(function(c,i){
+      var d=document.createElement("div");
+      d.className="tile"+(VOWELS.indexOf(c)>-1?" v":""); d.textContent=c;
+      d.style.animationDelay=(i*70)+"ms"; t.appendChild(d);
+    });
+    renderChips();
+  }
+
+  function renderChips(){
+    var c=$("chips"); c.innerHTML="";
+    subs.forEach(function(s,i){
+      var d=document.createElement("div"); d.className="chip";
+      d.appendChild(document.createTextNode(s));
+      var b=document.createElement("button"); b.textContent="\u00d7"; b.setAttribute("aria-label","Remove "+s);
+      b.onclick=function(){subs.splice(i,1);renderChips()}; d.appendChild(b); c.appendChild(d);
+    });
+    $("cnt").textContent=subs.length+" of "+MAX+" sub-strings added";
+  }
+
+  function add(){
+    var s=$("inp").value.trim().toUpperCase(), m=$("msg");
+    if(!s){m.textContent="Type a sub-string first.";return}
+    if(/\s/.test(s)){m.textContent="Sub-strings can\u2019t contain spaces.";return}
+    if(subs.length>=MAX){m.textContent="You have reached the limit of 100. Press Done.";return}
+    subs.push(s); sfx.add(); $("inp").value=""; m.textContent=""; renderChips(); $("inp").focus();
+  }
+
+  // Same logic as the Python backend: only vowel-start sub-strings score,
+  // and each one scores the number of positions where it occurs in the word.
+  function scoreFor(s){
+    if(VOWELS.indexOf(s[0])<0) return 0;
+    var n=0;
+    for(var ch=0;ch<word.length;ch++){ if(word.charAt(ch)===s[0] && word.substr(ch,s.length)===s) n++; }
+    return n;
+  }
+
+  function finish(){
+    var total=0, list=$("list"); list.innerHTML="";
+    subs.forEach(function(s){
+      var sc=scoreFor(s), v=VOWELS.indexOf(s[0])>-1; total+=sc;
+      var r=document.createElement("div"); r.className="li";
+      var a=document.createElement("span"); a.textContent=s;
+      var b=document.createElement("span");
+      if(!v){b.className="no";b.textContent="no vowel start, 0"}
+      else{b.className=sc?"ok":"no";b.textContent="found "+sc+"\u00d7, +"+sc}
+      r.appendChild(a); r.appendChild(b); list.appendChild(r);
+    });
+    if(!subs.length){list.innerHTML='<div class="li"><span>No sub-strings added.</span></div>'}
+    $("sw").textContent="Word: "+word;
+    $("total").textContent=total;
+    $("verdict").textContent=total>=8?"Splendid, a true Minion master!":total>=3?"Well played, good effort.":"Try again. Look for the golden vowels.";
+    go("score"); setTimeout(sfx.win,520);
+  }
+
+  $("icon").onclick=function(){
+    if(busy) return; var ic=this; sfx.click(); ic.classList.add("go");
+    setTimeout(function(){go("rules")},450);
+  };
+  $("ok").onclick=function(){sfx.click();newRound();go("game")};
+  $("add").onclick=add;
+  $("inp").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();add()}
+  });
+  $("done").onclick=function(){sfx.click();finish()};
+  $("again").onclick=function(){newRound();go("game")};
+
+  // 3D pointer tilt on the rules card
+  var r=$("rules");
+  r.addEventListener("pointermove",function(e){
+    if(r.classList.contains("enter")&&r.getAnimations&&r.getAnimations().length) return;
+    var b=r.getBoundingClientRect(), x=(e.clientX-b.left)/b.width-.5, y=(e.clientY-b.top)/b.height-.5;
+    r.style.transform="rotateY("+(x*8)+"deg) rotateX("+(-y*8)+"deg)";
+  });
+  r.addEventListener("pointerleave",function(){r.style.transform=""});
+})();
+</script>
+</body>
+</html>
